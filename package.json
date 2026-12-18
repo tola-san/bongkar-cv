@@ -1,0 +1,15 @@
+{
+  "name": "bongkar-cv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bongkar CV - AI-powered CV and portfolio builder. Your Career, Beautifully Presented.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "api:run": "cd apps/api && go run ./cmd/api",
+    "api:test": "cd apps/api && go test ./...",
+    "api:vet": "cd apps/api && go vet ./...",
+    "dev:db": "docker compose up -d postgres"
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+*.exe
+*.test
+*.out
+.DS_Store
+.vscode/
+.idea/
+
+# local tooling
+.claude/
