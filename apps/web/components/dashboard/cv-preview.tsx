@@ -30,7 +30,7 @@ export function CvPreview({ cv, template }: { cv: CvData; template: number }) {
       {skills.length > 0 && (
         <p className="mt-2 flex flex-wrap gap-1">
           {skills.map((s) => (
-            <span key={s} className="rounded bg-neutral-200 px-1.5 py-0.5">
+            <span key={s} className="rounded-md bg-neutral-200 px-1.5 py-0.5">
               {s}
             </span>
           ))}
