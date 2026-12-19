@@ -58,3 +58,13 @@ func TestCORSRejectsUnknownOrigin(t *testing.T) {
 		t.Fatalf("unexpected ACAO %q", v)
 	}
 }
+
+func TestDocsAndSpec(t *testing.T) {
+	h := handler(t, nil)
+	if rec := get(h, "/api/v1/openapi.yaml"); rec.Code != 200 {
+		t.Fatalf("spec: %d", rec.Code)
+	}
+	if rec := get(h, "/api/v1/docs"); rec.Code != 200 {
+		t.Fatalf("docs: %d", rec.Code)
+	}
+}

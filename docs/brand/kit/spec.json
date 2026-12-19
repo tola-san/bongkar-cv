@@ -1,0 +1,20 @@
+{
+  "brand": "Bongkar CV",
+  "tagline": "Your Career, Beautifully Presented.",
+  "brief": "Open-source, AI-assisted CV and portfolio builder. The mark should feel modern, friendly and credible, and work as an app icon and favicon.",
+  "adjectives": ["modern", "clear", "friendly", "smart"],
+  "industry": "saas",
+  "mockups": ["website", "favicon-tab", "app-icon", "business-card", "social", "sticker"],
+  "nav": ["Templates", "Editor", "Pricing"],
+  "brand_color": "#C6F36B",
+  "greyscale": false,
+  "final": true,
+  "designer": "Bongkar CV",
+  "concepts": [
+    {"name": "B with CV lines", "symbol": "i-symbol.svg", "lockup": "i-horizontal.svg", "stacked": "i-stacked.svg", "avatar": "i-symbol.svg",
+     "symbol_on_tile": "i-symbol.svg", "lockup_on_dark": "i-horizontal-reversed.svg",
+     "idea": "A monogram B whose openings hold the lines of a CV, with a spark for the AI polish.",
+     "rationale": ["Letter B plus CV text lines: reads as Bongkar and as a document", "Keeps the lime spark and navy tile of the existing identity", "Separate small-size cut drops the lines for 16px favicons"]}
+  ],
+  "recommendation": "Use the full mark from 32px up and the small cut (no text lines) below that."
+}

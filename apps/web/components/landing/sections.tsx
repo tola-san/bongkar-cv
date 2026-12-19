@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -43,9 +44,35 @@ function SectionHeading({
 
 const wrap = "mx-auto w-full max-w-5xl px-6";
 
+/** Full-width band. `tint` bands alternate with plain ones for a clean zebra rhythm. */
+function Band({
+  id,
+  tint,
+  className,
+  children,
+}: {
+  id?: string;
+  tint?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      className={cn(
+        "scroll-mt-16 border-b border-border",
+        tint && "bg-surface/80",
+        className,
+      )}
+    >
+      <div className={cn(wrap, "py-24")}>{children}</div>
+    </section>
+  );
+}
+
 export function HowItWorks({ t }: { t: T }) {
   return (
-    <section className={cn(wrap, "py-24")}>
+    <Band tint>
       <SectionHeading title={t.howTitle} />
       <ol className="grid gap-4 md:grid-cols-3">
         {t.how.map(([title, body], i) => (
@@ -61,13 +88,13 @@ export function HowItWorks({ t }: { t: T }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Band>
   );
 }
 
 export function Features({ t }: { t: T }) {
   return (
-    <section id="features" className={cn(wrap, "scroll-mt-20 py-24")}>
+    <Band id="features">
       <SectionHeading title={t.featuresTitle} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {t.features.map(([title, body], i) => {
@@ -86,84 +113,167 @@ export function Features({ t }: { t: T }) {
           );
         })}
       </div>
-    </section>
+    </Band>
   );
 }
 
-/** Miniature A4 sketches. Paper stays white in both themes. */
-function MiniCv({ variant }: { variant: 0 | 1 | 2 }) {
-  const line = "h-1.5 rounded-md bg-neutral-300";
+/** Miniature A4 previews with realistic sample data. Paper stays white in both themes. */
+const SAMPLE = {
+  name: "San Tola",
+  role: "Senior Product Designer",
+  contact: "amara@example.com · +1 555 0142 · Lisbon, PT",
+  summary:
+    "Product designer with 7+ years shipping B2B SaaS. Led the redesign that lifted trial-to-paid conversion by 28%.",
+  jobs: [
+    {
+      title: "Senior Product Designer",
+      org: "Northwind Labs",
+      dates: "2021 – Present",
+      bullets: [
+        "Led redesign of onboarding, raising activation by 34%",
+        "Built a design system used by 40+ engineers",
+      ],
+    },
+    {
+      title: "Product Designer",
+      org: "Brightside",
+      dates: "2018 – 2021",
+      bullets: [
+        "Shipped a mobile checkout used by 1.2M customers",
+        "Cut support tickets 22% through UX fixes",
+      ],
+    },
+    {
+      title: "UX Designer",
+      org: "Fieldwork Studio",
+      dates: "2016 – 2018",
+      bullets: [
+        "Ran 30+ usability studies for fintech and retail clients",
+        "Introduced weekly design critiques across 3 squads",
+      ],
+    },
+  ],
+  skills: ["Figma", "User research", "Prototyping", "Design systems", "SQL"],
+  education: "BA Interaction Design, University of Porto · 2018",
+};
+
+function Bullets({ items }: { items: string[] }) {
   return (
-    <div className="aspect-[1/1.414] w-full overflow-hidden rounded-md bg-white p-4 shadow-lg ring-1 ring-black/10">
-      {variant === 0 && (
-        <div className="space-y-2">
-          <div className="h-3 w-1/2 rounded-md bg-neutral-800" />
-          <div className={cn(line, "w-1/3")} />
-          <div className="my-3 h-px bg-neutral-200" />
-          {[3, 4, 3, 4, 3].map((_, i) => (
-            <div key={i} className={cn(line, i % 2 ? "w-4/5" : "w-full")} />
-          ))}
-          <div className="my-3 h-px bg-neutral-200" />
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className={cn(line, i % 2 ? "w-3/4" : "w-full")} />
-          ))}
-        </div>
-      )}
-      {variant === 1 && (
-        <div className="flex h-full gap-3">
-          <div className="w-1/3 space-y-2 rounded bg-[#0b0f19] p-2">
-            <div className="size-7 rounded-md bg-[#c6f36b]" />
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-1.5 rounded-md bg-neutral-600" />
+    <ul className="mt-0.5 space-y-px">
+      {items.map((b) => (
+        <li key={b} className="flex gap-1">
+          <span aria-hidden="true">•</span>
+          <span>{b}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function MiniCv({ variant }: { variant: 0 | 1 | 2 }) {
+  const d = SAMPLE;
+  const base =
+    "aspect-[1/1.414] w-full overflow-hidden rounded-md bg-white text-[7px] leading-[1.4] text-neutral-700 shadow-lg ring-1 ring-black/10";
+  if (variant === 1) {
+    return (
+      <div className={cn(base, "flex")}>
+        <div className="w-[34%] space-y-2 bg-[#0b0f19] p-2.5 text-[6px] text-neutral-300">
+          <div className="flex size-9 items-center justify-center rounded-md bg-[#c6f36b] text-[11px] font-bold text-[#0b0f19]">
+            AO
+          </div>
+          <p className="font-semibold uppercase tracking-wide text-[#c6f36b]">
+            Contact
+          </p>
+          <div className="break-all">
+            {d.contact.split(" · ").map((c) => (
+              <p key={c}>{c}</p>
             ))}
           </div>
-          <div className="flex-1 space-y-2">
-            <div className="h-3 w-2/3 rounded-md bg-neutral-800" />
-            <div className="h-1.5 w-1/3 rounded-md bg-[#84cc16]" />
-            {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-              <div key={i} className={cn(line, i % 3 ? "w-full" : "w-4/5")} />
+          <p className="font-semibold uppercase tracking-wide text-[#c6f36b]">
+            Skills
+          </p>
+          <ul className="space-y-px">
+            {d.skills.map((s) => (
+              <li key={s}>{s}</li>
             ))}
-          </div>
+          </ul>
+          <p className="font-semibold uppercase tracking-wide text-[#c6f36b]">
+            Education
+          </p>
+          <p>{d.education}</p>
         </div>
-      )}
-      {variant === 2 && (
-        <div className="space-y-2">
-          <div className="mx-auto h-3 w-2/5 rounded-md bg-neutral-800" />
-          <div className={cn(line, "mx-auto w-1/2")} />
-          {[0, 1, 2].map((b) => (
-            <div key={b} className="space-y-2 pt-3">
-              <div className="h-2 w-1/4 rounded-md bg-neutral-600" />
-              <div className={cn(line, "w-full")} />
-              <div className={cn(line, "w-5/6")} />
+        <div className="flex-1 space-y-2 p-3">
+          <div>
+            <p className="text-[11px] font-bold text-neutral-900">{d.name}</p>
+            <p className="font-medium text-[#5fa800]">{d.role}</p>
+          </div>
+          <p>{d.summary}</p>
+          {d.jobs.map((j) => (
+            <div key={j.org}>
+              <p className="font-semibold text-neutral-900">{j.title}</p>
+              <p className="text-neutral-500">
+                {j.org} · {j.dates}
+              </p>
+              <Bullets items={j.bullets} />
             </div>
           ))}
         </div>
-      )}
+      </div>
+    );
+  }
+  const centered = variant === 2;
+  const h = "font-bold uppercase tracking-wide text-neutral-900";
+  return (
+    <div className={cn(base, "p-4")}>
+      <div className={cn(centered && "text-center")}>
+        <p className="text-[12px] font-bold text-neutral-900">{d.name}</p>
+        <p className="font-medium text-neutral-600">{d.role}</p>
+        <p className="text-neutral-500">{d.contact}</p>
+      </div>
+      <div className="my-2 h-px bg-neutral-300" />
+      <p className={h}>Summary</p>
+      <p className="mt-0.5">{d.summary}</p>
+      <p className={cn(h, "mt-2")}>Experience</p>
+      {d.jobs.map((j) => (
+        <div key={j.org} className="mt-1">
+          <div className="flex justify-between font-semibold text-neutral-900">
+            <span>
+              {j.title}, {j.org}
+            </span>
+            <span className="font-normal text-neutral-500">{j.dates}</span>
+          </div>
+          <Bullets items={j.bullets} />
+        </div>
+      ))}
+      <p className={cn(h, "mt-2")}>Skills</p>
+      <p className="mt-0.5">{d.skills.join(" · ")}</p>
+      <p className={cn(h, "mt-2")}>Education</p>
+      <p className="mt-0.5">{d.education}</p>
     </div>
   );
 }
 
 export function Templates({ t }: { t: T }) {
   return (
-    <section id="templates" className={cn(wrap, "scroll-mt-20 py-24")}>
+    <Band id="templates" tint>
       <SectionHeading title={t.templatesTitle} subtitle={t.templatesSubtitle} />
       <div className="grid gap-8 sm:grid-cols-3">
         {t.templates.map((name, i) => (
           <figure key={name} className="flex flex-col items-center gap-4">
-            <div className="w-full max-w-[220px] transition-transform hover:-translate-y-1">
+            <div className="w-full max-w-[280px] transition-transform hover:-translate-y-1">
               <MiniCv variant={i as 0 | 1 | 2} />
             </div>
             <figcaption className="text-sm font-medium">{name}</figcaption>
           </figure>
         ))}
       </div>
-    </section>
+    </Band>
   );
 }
 
 export function AiShowcase({ t }: { t: T }) {
   return (
-    <section className={cn(wrap, "py-24")}>
+    <Band>
       <div className="grid items-center gap-10 rounded-md border border-border bg-surface p-8 md:grid-cols-2 md:p-12">
         <div>
           <span className="inline-flex items-center gap-2 rounded-md bg-elevated px-3 py-1 text-xs font-medium text-brand">
@@ -191,13 +301,13 @@ export function AiShowcase({ t }: { t: T }) {
           </div>
         </div>
       </div>
-    </section>
+    </Band>
   );
 }
 
 export function FinalCta({ t }: { t: T }) {
   return (
-    <section className={cn(wrap, "pb-24")}>
+    <Band tint>
       <div className="rounded-md bg-primary px-8 py-14 text-center text-primary-foreground">
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t.ctaTitle}
@@ -213,13 +323,13 @@ export function FinalCta({ t }: { t: T }) {
           {t.cta}
         </Link>
       </div>
-    </section>
+    </Band>
   );
 }
 
 export function Footer({ t }: { t: T }) {
   return (
-    <footer className="border-t border-border">
+    <footer>
       <div
         className={cn(
           wrap,

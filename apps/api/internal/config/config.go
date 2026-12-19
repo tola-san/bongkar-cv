@@ -20,6 +20,7 @@ type Config struct {
 	RateRPS      float64
 	RateBurst    int
 	DatabaseURL  string
+	AutoMigrate  bool
 }
 
 // Load reads configuration from the environment and validates it.
@@ -52,6 +53,13 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if c.RateBurst, err = strconv.Atoi(str(getenv, "API_RATE_LIMIT_BURST", "20")); err != nil || c.RateBurst <= 0 {
 		errs = append(errs, errors.New("API_RATE_LIMIT_BURST: must be a positive integer"))
+	}
+	switch strings.ToLower(str(getenv, "API_AUTO_MIGRATE", "true")) {
+	case "true", "1":
+		c.AutoMigrate = true
+	case "false", "0":
+	default:
+		errs = append(errs, errors.New("API_AUTO_MIGRATE: must be true or false"))
 	}
 	if c.Env == "production" && c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL: required in production"))

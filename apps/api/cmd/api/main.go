@@ -11,9 +11,14 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/go-chi/chi/v5"
+
 	"github.com/bongkar-cv/bongkar-cv/apps/api/internal/config"
 	"github.com/bongkar-cv/bongkar-cv/apps/api/internal/platform/database"
+	"github.com/bongkar-cv/bongkar-cv/apps/api/internal/resume"
 	"github.com/bongkar-cv/bongkar-cv/apps/api/internal/server"
+	"github.com/bongkar-cv/bongkar-cv/apps/api/internal/store"
+	"github.com/bongkar-cv/bongkar-cv/apps/api/migrations"
 )
 
 func main() {
@@ -35,20 +40,29 @@ func run() error {
 	defer stop()
 
 	var pinger server.Pinger
+	var mounts []func(chi.Router)
 	if cfg.DatabaseURL != "" {
 		pool, err := database.Connect(ctx, cfg.DatabaseURL)
 		if err != nil {
 			return err
 		}
 		defer pool.Close()
+		if cfg.AutoMigrate {
+			if err := database.Migrate(ctx, pool, migrations.FS); err != nil {
+				return err
+			}
+			log.Info("migrations applied")
+		}
 		pinger = pool
+		resumes := resume.NewHandler(resume.NewService(store.New(pool)), log)
+		mounts = append(mounts, resumes.Routes)
 	} else {
 		log.Warn("DATABASE_URL not set; running without database")
 	}
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           server.New(cfg, log, pinger),
+		Handler:           server.New(cfg, log, pinger, mounts...),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      60 * time.Second,
