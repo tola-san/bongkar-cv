@@ -59,3 +59,43 @@ export function LanguageSwitcher({
     </DropdownMenu>
   );
 }
+
+/** Inline language picker for use inside the side panel. */
+export function LanguageList({
+  locale,
+  label,
+  onChanged,
+}: {
+  locale: Locale;
+  label: string;
+  onChanged?: () => void;
+}) {
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <div role="group" aria-label={label} className="grid gap-1">
+      {LOCALES.map((l) => (
+        <button
+          key={l}
+          type="button"
+          disabled={pending}
+          aria-pressed={l === locale}
+          onClick={() =>
+            startTransition(async () => {
+              await setLocale(l);
+              onChanged?.();
+            })
+          }
+          className={cn(
+            "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-accent disabled:opacity-60",
+            l === locale ? "text-foreground" : "text-muted-foreground",
+          )}
+        >
+          <Flag locale={l} className="h-4 w-6 shrink-0 rounded-[2px]" />
+          <span className="flex-1 text-left">{LOCALE_LABELS[l]}</span>
+          {l === locale && <Check className="size-4 text-brand" />}
+        </button>
+      ))}
+    </div>
+  );
+}

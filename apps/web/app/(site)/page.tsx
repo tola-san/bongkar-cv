@@ -8,7 +8,7 @@ import {
   HowItWorks,
   Templates,
 } from "@/components/landing/sections";
-import Threads from "@/components/Threads";
+import DotGrid from "@/components/DotGrid";
 import { getDictionary } from "@/lib/i18n/server";
 import { getTheme } from "@/lib/theme-server";
 
@@ -19,23 +19,24 @@ export default async function Home() {
     <main className="flex flex-col">
       <section className="relative isolate overflow-hidden border-b border-border">
         <div aria-hidden="true" className="absolute inset-0 -z-10">
-          <Threads
-            color={light ? "#7ccf00" : "#c6f36b"}
-            lineCount={70}
-            thickness={0.6}
-            softness={1.3}
-            amplitude={1.4}
-            distance={0.4}
-            waves={1.05}
-            speed={0.5}
-            split={0.04}
-            fray={0.5}
-            angle={25}
-            taper={0.85}
-            brightness={1.2}
-            enableMouseInteraction
+          <DotGrid
+            baseColor={light ? "#cbd5c0" : "#3a3446"}
+            activeColor={light ? "#5fa800" : "#c6f36b"}
+            shape="circle"
+            dotSize={3}
+            gap={18}
+            proximity={140}
+            strength={1}
+            bounce={0.6}
+            tension={0.4}
+            returnDuration={0.8}
+            shockRadius={320}
+            shockStrength={5}
+            swell={0.8}
+            stretch={0.5}
+            glow={0.5}
             fade={0.35}
-            opacity={light ? 0.7 : 0.55}
+            intro
           />
         </div>
         <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-5xl flex-col items-start justify-center gap-6 px-6 py-20">

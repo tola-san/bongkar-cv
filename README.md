@@ -9,8 +9,8 @@ Open-source, AI-assisted CV and portfolio builder. Monorepo: Go (Chi) API + Next
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Foundation: monorepo, Go API skeleton, health, Compose, CI | done |
-| 2 | Backend: migrations, SQLC, resume domain, REST, OpenAPI | next |
-| 3 | Frontend: design system, landing, editor, templates | planned |
+| 2 | Backend: migrations, SQLC, resume domain, REST, OpenAPI | done |
+| 3 | Frontend: design system, landing, editor, templates | next |
 | 4 | AI (Qwen) | planned |
 | 5 | PDF + portfolio | planned |
 | 6 | Production hardening | planned |

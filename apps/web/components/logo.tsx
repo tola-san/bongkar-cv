@@ -3,28 +3,29 @@ import { cn } from "@/lib/utils";
 export function LogoBrand({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 32 32"
+      viewBox="0 0 256 256"
       aria-hidden="true"
       className={cn("size-8", className)}
     >
-      <rect width="32" height="32" rx="8" style={{ fill: "var(--logo-tile)" }} />
-      <g
+      <rect width="256" height="256" rx="64" style={{ fill: "var(--logo-tile)" }} />
+      <path
+        d="M84 56H134a34 34 0 0 1 0 68H84M84 124H146a40 40 0 0 1 0 80H84Z"
         fill="none"
         style={{ stroke: "var(--logo-icon)" }}
-        strokeWidth="2.4"
+        strokeWidth="22"
+        strokeLinejoin="round"
         strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M10 5.5h8.5l5 5v14a1.5 1.5 0 0 1-1.5 1.5H10a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 10 5.5z" />
-        <path d="M18.5 5.5v5h5" />
-        <path d="M12.5 15.5h6M12.5 20h3" />
-      </g>
+      />
       <path
-        d="M23.5 17.5q.7 5.3 6 6-5.3.7-6 6-.7-5.3-6-6 5.3-.7 6-6z"
-        style={{ fill: "var(--logo-icon)", stroke: "var(--logo-tile)" }}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-        paintOrder="stroke"
+        d="M112 90H132M112 150H146M112 178H132"
+        fill="none"
+        style={{ stroke: "var(--logo-icon)" }}
+        strokeWidth="12"
+        strokeLinecap="round"
+      />
+      <path
+        d="M206 40Q209 62 230 64 209 66 206 88 203 66 182 64 203 62 206 40Z"
+        style={{ fill: "var(--logo-icon)" }}
       />
     </svg>
   );

@@ -1,0 +1,244 @@
+openapi: 3.1.0
+info:
+  title: Bongkar CV API
+  version: 0.2.0
+  description: |
+    REST API for the Bongkar CV resume builder.
+
+    Resumes are anonymous. Creating a resume returns an `owner_token` exactly once; send it in the
+    `X-Owner-Token` header on every later request for that resume. Lose it and the resume cannot be
+    recovered. Wrong tokens and unknown ids both return 404.
+servers:
+  - url: http://localhost:8080/api/v1
+tags:
+  - name: resumes
+paths:
+  /resumes:
+    post:
+      tags: [resumes]
+      operationId: createResume
+      summary: Create a resume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateResume' }
+      responses:
+        '201':
+          description: Created. `owner_token` is shown only in this response.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreatedResume' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/Validation' }
+  /resumes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResumeId'
+      - $ref: '#/components/parameters/OwnerToken'
+    get:
+      tags: [resumes]
+      operationId: getResume
+      summary: Get a resume
+      responses:
+        '200':
+          description: The resume
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resume' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [resumes]
+      operationId: updateResume
+      summary: Update a resume (partial)
+      description: |
+        Omitted fields are unchanged. `version` must equal the version you last read; otherwise 409.
+        `content`, when sent, replaces the whole content document.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateResume' }
+      responses:
+        '200':
+          description: The updated resume (version incremented)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resume' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Stale version. Reload and retry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/Validation' }
+    delete:
+      tags: [resumes]
+      operationId: deleteResume
+      summary: Delete a resume
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  parameters:
+    ResumeId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    OwnerToken:
+      name: X-Owner-Token
+      in: header
+      required: true
+      schema: { type: string }
+      description: Token returned when the resume was created.
+  responses:
+    BadRequest:
+      description: Malformed JSON or unknown fields
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Unknown id or wrong owner token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooLarge:
+      description: Body exceeds the size limit
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Validation:
+      description: One or more fields are invalid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        fields:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string, example: 'content.work[0].start_date' }
+              message: { type: string, example: 'must be YYYY-MM' }
+    Month:
+      type: string
+      description: YYYY-MM, or empty
+      pattern: '^(\d{4}-(0[1-9]|1[0-2]))?$'
+    Content:
+      type: object
+      properties:
+        basics:
+          type: object
+          properties:
+            name: { type: string, maxLength: 200 }
+            label: { type: string, maxLength: 200 }
+            email: { type: string, format: email }
+            phone: { type: string, maxLength: 40 }
+            website: { type: string, format: uri }
+            location: { type: string, maxLength: 200 }
+            summary: { type: string, maxLength: 4000 }
+            profiles:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                properties:
+                  network: { type: string, maxLength: 60 }
+                  url: { type: string, format: uri }
+        work:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            properties:
+              company: { type: string }
+              position: { type: string }
+              location: { type: string }
+              start_date: { $ref: '#/components/schemas/Month' }
+              end_date: { $ref: '#/components/schemas/Month' }
+              highlights: { type: array, maxItems: 20, items: { type: string, maxLength: 500 } }
+        education:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            properties:
+              institution: { type: string }
+              area: { type: string }
+              study_type: { type: string }
+              start_date: { $ref: '#/components/schemas/Month' }
+              end_date: { $ref: '#/components/schemas/Month' }
+              score: { type: string, maxLength: 40 }
+        skills:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            properties:
+              name: { type: string, maxLength: 80 }
+              keywords: { type: array, maxItems: 50, items: { type: string, maxLength: 60 } }
+        projects:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              description: { type: string, maxLength: 4000 }
+              url: { type: string, format: uri }
+              highlights: { type: array, maxItems: 20, items: { type: string, maxLength: 500 } }
+        languages:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            properties:
+              language: { type: string, maxLength: 60 }
+              fluency: { type: string, maxLength: 60 }
+    CreateResume:
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        template: { type: string, default: classic, pattern: '^[a-z0-9][a-z0-9-]{0,39}$' }
+        locale: { type: string, default: en, example: id-ID }
+        content: { $ref: '#/components/schemas/Content' }
+    UpdateResume:
+      type: object
+      required: [version]
+      additionalProperties: false
+      properties:
+        version: { type: integer, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        template: { type: string }
+        locale: { type: string }
+        content: { $ref: '#/components/schemas/Content' }
+    Resume:
+      type: object
+      required: [id, title, template, locale, content, version, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        template: { type: string }
+        locale: { type: string }
+        content: { $ref: '#/components/schemas/Content' }
+        version: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    CreatedResume:
+      allOf:
+        - $ref: '#/components/schemas/Resume'
+        - type: object
+          required: [owner_token]
+          properties:
+            owner_token: { type: string, description: Shown once. Store it client-side. }
