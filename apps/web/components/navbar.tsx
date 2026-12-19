@@ -34,7 +34,7 @@ export async function Navbar() {
             <li key={l.href}>
               <Link
                 href={l.href}
-                className="relative inline-block py-1 text-sm text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:after:transition-none"
+                className="relative inline-block py-1 text-sm text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-md after:bg-brand after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:after:transition-none"
               >
                 {l.label}
               </Link>

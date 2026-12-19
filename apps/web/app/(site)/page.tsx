@@ -10,13 +10,50 @@ import {
 } from "@/components/landing/sections";
 import DotGrid from "@/components/DotGrid";
 import { getDictionary } from "@/lib/i18n/server";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getTheme } from "@/lib/theme-server";
 
 export default async function Home() {
   const { t } = await getDictionary();
   const light = (await getTheme()) === "light";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        description: t.meta.description,
+        inLanguage: ["km-KH", "en-KH"],
+        audience: { "@type": "Audience", geographicArea: { "@type": "Country", name: "Cambodia" } },
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: SITE_NAME,
+        url: SITE_URL,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        description: t.meta.description,
+        areaServed: { "@type": "Country", name: "Cambodia", identifier: "KH" },
+        inLanguage: ["km-KH", "en-KH"],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          eligibleRegion: { "@type": "Country", name: "Cambodia" },
+        },
+      },
+    ],
+  };
+
   return (
     <main className="flex flex-col">
+      <script
+        type="application/ld+json"
+        // Static, server-built object: safe to inline. "<" is escaped defensively.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <section className="relative isolate overflow-hidden border-b border-border">
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <DotGrid
@@ -49,7 +86,7 @@ export default async function Home() {
           </p>
           <Link
             href="/dashboard"
-            className="rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground transition hover:brightness-95"
+            className="rounded-md bg-primary px-5 py-3 font-medium text-primary-foreground transition hover:brightness-95"
           >
             {t.home.cta}
           </Link>

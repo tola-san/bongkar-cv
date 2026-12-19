@@ -104,7 +104,7 @@ export function Features({ t }: { t: T }) {
               key={title}
               className="rounded-md border border-border bg-surface p-6 transition-colors hover:border-brand/60"
             >
-              <span className="flex size-10 items-center justify-center rounded-lg bg-elevated text-brand">
+              <span className="flex size-10 items-center justify-center rounded-md bg-elevated text-brand">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-medium">{title}</h3>
@@ -285,7 +285,7 @@ export function AiShowcase({ t }: { t: T }) {
           <p className="mt-4 text-muted-foreground">{t.aiBody}</p>
         </div>
         <div className="space-y-3">
-          <div className="rounded-lg border border-border bg-background p-4">
+          <div className="rounded-md border border-border bg-background p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t.aiBefore}
             </p>
@@ -293,7 +293,7 @@ export function AiShowcase({ t }: { t: T }) {
               {t.aiBeforeText}
             </p>
           </div>
-          <div className="rounded-lg border border-brand/50 bg-background p-4">
+          <div className="rounded-md border border-brand/50 bg-background p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-brand">
               {t.aiAfter}
             </p>
